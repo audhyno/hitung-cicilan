@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hitung Cicilan: simulasi kredit motor, mobil, KPR</title>
+<meta name="claude:search" content="Hitung cicilan simulasi kredit KPR motor mobil bunga flat anuitas efektif tabel angsuran">
+<meta name="description" content="Simulasi cicilan kredit motor, mobil, KPR, dan pinjaman. Bandingkan bunga flat, anuitas, dan efektif, lengkap dengan tabel angsuran per bulan.">
+<meta name="theme-color" content="#0f2a20">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a20'/%3E%3Cpath d='M14 46h36M18 40V30m10 10V22m10 18V26m10 14V16' stroke='%23b8f0cf' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f0; --card:#ffffff; --ink:#0f2a20; --muted:#5d6e66; --line:#dfe6e0; --soft:#eaf1ec;
+  --green:#1d7a52; --mint:#b8f0cf; --amber:#b86e00; --amber-bg:#fff3dc; --red:#b3261e; --red-bg:#fde8e6;
+  --pokok:#1d7a52; --bunga:#e0a43a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none;color:#fff}
+.brand svg{width:30px;height:30px}
+header .aksi{margin-left:auto;display:flex;gap:8px}
+.hbtn{background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:8px 14px;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.hbtn:hover{background:rgba(255,255,255,.18)}
+.hbtn svg{width:16px;height:16px}
+@media (max-width:440px){.hbtn span{display:none}.hbtn{padding:9px 11px}}
+
+.intro{background:var(--ink);color:#d9eee2;padding:6px 0 84px}
+.intro h1{margin:0;color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:700;max-width:22em}
+.intro p{margin:10px 0 0;max-width:40em;color:#b5cfc1}
+
+main{margin-top:-60px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(15,42,32,.05),0 12px 32px -18px rgba(15,42,32,.3)}
+
+form.card{padding:20px}
+.preset{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.f{margin-bottom:16px}
+.f > label,.f .lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:14px;margin-bottom:6px}
+.f small{font-weight:500;color:var(--muted)}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .15s}
+.inp:focus-within{border-color:var(--green)}
+.inp span{padding:0 12px;color:var(--muted);font-weight:600;font-size:15px}
+.inp input,.inp select{flex:1;min-width:0;border:0;background:transparent;padding:12px 12px 12px 0;font-size:17px;outline:none}
+.inp input.num{font-size:16px}
+.inp .ujung{padding:0 12px 0 0}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;margin-right:6px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.mini button[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:#eef8f2}
+.metode{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.metode button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px;line-height:1.2}
+.metode button small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:2px}
+.metode button[aria-pressed="true"]{border-color:var(--green);background:#eef8f2}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.cek{display:flex;justify-content:flex-start!important;gap:10px;align-items:flex-start;font-weight:600;font-size:14px;margin:12px 0 0;cursor:pointer}
+.cek input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);flex:none}
+.cek small{display:block;font-weight:500;color:var(--muted)}
+.jenjang{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}
+.dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dua label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.jenjang .hint{margin-top:8px}
+.lunas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:700px){.lunas{grid-template-columns:1fr}}
+.lunas input[type=range]{width:100%;accent-color:var(--green);margin:10px 0 2px}
+.rinci{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rinci li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14.5px}
+.rinci li:first-child{border-top:0}
+.rinci li span:last-child{font-weight:700;white-space:nowrap}
+.rinci li.tot{background:var(--soft)}
+.rinci li.hemat span:last-child{color:var(--green)}
+.rinci li.rugi span:last-child{color:var(--red)}
+tr.ganti td{background:var(--amber-bg);color:var(--amber);font-weight:600;font-size:13px;text-align:left!important}
+details.lain{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+details.lain summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--green)}
+details.lain[open] summary{margin-bottom:12px}
+
+.hasil{padding:24px}
+.atas{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.atas .k{font-size:14px;font-weight:600;color:var(--muted)}
+.besar{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1.05;margin:4px 0 0}
+.besar small{font-size:.42em;color:var(--muted);font-weight:500;font-family:"Instrument Sans",sans-serif;letter-spacing:0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+@media (max-width:640px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.stat span{font-size:16px;font-weight:700}
+.porsi{margin-top:20px}
+.porsi .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--soft)}
+.porsi .bar i{display:block;height:100%}
+.porsi .leg{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.porsi .leg b{color:var(--ink)}
+.porsi .leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.wawasan{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.wawasan li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14.5px}
+.wawasan li svg{flex:none;width:18px;height:18px;margin-top:2px}
+.wawasan li.warn{background:var(--amber-bg)}
+.wawasan li.warn svg{color:var(--amber)}
+.wawasan li.bad{background:var(--red-bg)}
+.wawasan li.bad svg{color:var(--red)}
+.wawasan li.ok svg{color:var(--green)}
+
+section.card{padding:22px;margin-top:20px}
+section.card h2{margin:0 0 4px;font-size:19px;font-weight:700}
+section.card p.ket{margin:0 0 14px;color:var(--muted);font-size:14px}
+.banding{width:100%;border-collapse:collapse;font-size:14.5px}
+.banding th,.banding td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.banding th:first-child,.banding td:first-child{text-align:left}
+.banding thead th{font-size:12.5px;color:var(--muted);font-weight:600}
+.banding tr.aktif td{background:#eef8f2;font-weight:700}
+.banding tr.aktif td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+.banding td small{display:block;color:var(--muted);font-weight:500;font-size:12px;font-family:"Instrument Sans",sans-serif}
+.tabbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tabbar .sp{flex:1}
+.lbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.lbtn:hover{border-color:var(--ink)}
+.lbtn svg{width:15px;height:15px}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+table.jadwal{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.jadwal th,.jadwal td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.jadwal th:first-child,.jadwal td:first-child{text-align:left}
+.jadwal thead th{position:sticky;top:0;background:#f8faf8;font-size:12.5px;color:var(--muted);font-weight:600;z-index:1}
+.jadwal tbody tr:nth-child(12n){border-bottom:2px solid var(--line)}
+.jadwal tfoot td{font-weight:700;background:#f8faf8;position:sticky;bottom:0}
+.lagi{display:block;width:100%;margin-top:10px;border:1px dashed var(--line);background:transparent;border-radius:10px;padding:10px;font-weight:600;color:var(--green)}
+footer{color:var(--muted);font-size:13px;padding:36px 0 48px}
+footer p{margin:0 0 6px;max-width:60em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.cetak-saja{display:none}
+@media print{
+  .cetak-saja{display:block;margin:10px 0 0;font-size:13px;color:#333}
+  header .aksi,form.card,.tabbar,.lagi,.toast{display:none!important}
+  body{background:#fff}.intro{padding:0 0 12px;background:#fff;color:#000}.intro h1{color:#000;font-size:22px}.intro p{display:none}
+  main{display:block;margin:0}.card{box-shadow:none;break-inside:avoid}.scroll{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1d7a52"/><path d="M14 46h36M18 40V30m10 10V22m10 18V26m10 14V16" stroke="#b8f0cf" stroke-width="6" stroke-linecap="round"/></svg>
+      Hitung Cicilan
+    </a>
+    <div class="aksi">
+      <button class="hbtn" id="bagikan" type="button" aria-label="Salin link simulasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Salin link</span></button>
+      <button class="hbtn" id="cetak" type="button" aria-label="Cetak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg><span>Cetak</span></button>
+    </div>
+  </div>
+</header>
+<div class="intro">
+  <div class="wrap">
+    <h1>Berapa cicilan per bulannya, dan berapa bunga yang sebenarnya kamu bayar?</h1>
+    <p>Isi harga, uang muka, tenor, dan bunga dari penawaran dealer, bank, atau leasing. Hasilnya langsung muncul, lengkap dengan perbandingan jenis bunga dan tabel angsuran.</p>
+  </div>
+</div>
+
+<div class="wrap">
+<main>
+  <form class="card" id="form" autocomplete="off" onsubmit="return false">
+    <div class="preset" id="preset" role="group" aria-label="Contoh cepat">
+      <button type="button" class="chip" data-p="motor">Motor</button>
+      <button type="button" class="chip" data-p="mobil">Mobil</button>
+      <button type="button" class="chip" data-p="kpr">Rumah (KPR)</button>
+      <button type="button" class="chip" data-p="tunai">Pinjaman tunai</button>
+    </div>
+
+    <div class="f">
+      <label for="harga"><span id="lblHarga">Harga barang</span><small id="hargaKata"></small></label>
+      <div class="inp"><span>Rp</span><input id="harga" class="num" inputmode="numeric" data-rupiah></div>
+    </div>
+
+    <div class="f" id="fDp">
+      <div class="lbl"><label for="dp">Uang muka (DP)</label><small id="dpInfo"></small></div>
+      <div class="inp">
+        <span id="dpPrefix">Rp</span>
+        <input id="dp" class="num" inputmode="decimal">
+        <div class="seg ujung" role="group" aria-label="Satuan uang muka">
+          <button type="button" data-dp="persen" aria-pressed="true">%</button>
+          <button type="button" data-dp="rupiah" aria-pressed="false">Rp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="f">
+      <div class="lbl"><label for="tenor">Tenor</label><small id="tenorInfo"></small></div>
+      <div class="inp"><input id="tenor" class="num" inputmode="numeric" style="padding-left:14px"><span>bulan</span></div>
+      <div class="mini" id="tenorCepat">
+        <button type="button" data-t="12">12</button><button type="button" data-t="24">24</button><button type="button" data-t="36">36</button><button type="button" data-t="48">48</button><button type="button" data-t="60">60</button><button type="button" data-t="120">120</button><button type="button" data-t="180">180</button><button type="button" data-t="240">240</button>
+      </div>
+    </div>
+
+    <div class="f">
+      <label for="bunga">Bunga per tahun <small>sesuai penawaran</small></label>
+      <div class="inp"><input id="bunga" class="num" inputmode="decimal" style="padding-left:14px"><span>% / tahun</span></div>
+      <label class="cek"><input type="checkbox" id="jenjang"><span>Bunga berjenjang<small>Fix dulu beberapa tahun, lalu floating. Umum di KPR.</small></span></label>
+      <div class="jenjang" id="jenjangBox" hidden>
+        <div class="dua">
+          <div><label for="fixBulan">Bunga fix berlaku</label><div class="inp"><input id="fixBulan" class="num" inputmode="numeric" style="padding-left:12px"><span>bulan</span></div></div>
+          <div><label for="bungaLanjut">Lalu floating</label><div class="inp"><input id="bungaLanjut" class="num" inputmode="decimal" style="padding-left:12px"><span>%/thn</span></div></div>
+        </div>
+        <p class="hint">Bunga floating bisa naik turun mengikuti bank. Isi perkiraan yang realistis, jangan pakai angka promo.</p>
+      </div>
+    </div>
+
+    <div class="f">
+      <div class="lbl">Jenis bunga</div>
+      <div class="metode" id="metode" role="group" aria-label="Jenis bunga">
+        <button type="button" data-m="flat">Flat<small>leasing, KTA</small></button>
+        <button type="button" data-m="anuitas">Anuitas<small>KPR, bank</small></button>
+        <button type="button" data-m="efektif">Efektif<small>pokok tetap</small></button>
+      </div>
+      <p class="hint" id="metodeKet"></p>
+    </div>
+
+    <details class="lain" id="lain">
+      <summary>Biaya lain dan cek kemampuan bayar</summary>
+      <div class="f">
+        <label for="admin">Biaya admin, provisi, asuransi <small>dibayar di awal</small></label>
+        <div class="inp"><span>Rp</span><input id="admin" class="num" inputmode="numeric" data-rupiah placeholder="0"></div>
+      </div>
+      <div class="f" style="margin-bottom:0">
+        <label for="gaji">Penghasilan bersih per bulan <small>opsional</small></label>
+        <div class="inp"><span>Rp</span><input id="gaji" class="num" inputmode="numeric" data-rupiah placeholder="0"></div>
+      </div>
+    </details>
+  </form>
+
+  <div>
+    <article class="card hasil" aria-live="polite">
+      <div class="atas">
+        <div>
+          <div class="k" id="kCicilan">Cicilan per bulan</div>
+          <div class="besar num" id="cicilan">Rp0</div>
+          <p class="sub" id="cicilanSub"></p>
+        </div>
+        <span class="tag" id="tagMetode"></span>
+      </div>
+      <p class="cetak-saja" id="ringkas"></p>
+      <div class="stat">
+        <div><b>Pokok pinjaman</b><span class="num" id="sPokok"></span></div>
+        <div><b>Total bunga</b><span class="num" id="sBunga"></span></div>
+        <div><b>Bayar di awal</b><span class="num" id="sAwal"></span></div>
+        <div><b>Total semua</b><span class="num" id="sTotal"></span></div>
+      </div>
+      <div class="porsi">
+        <div class="bar" aria-hidden="true"><i id="barPokok" style="background:var(--pokok)"></i><i id="barBunga" style="background:var(--bunga)"></i></div>
+        <div class="leg"><span style="--c:var(--pokok)">Pokok <b id="pPokok"></b></span><span style="--c:var(--bunga)">Bunga <b id="pBunga"></b></span></div>
+      </div>
+      <ul class="wawasan" id="wawasan"></ul>
+    </article>
+
+    <section class="card">
+      <h2>Bandingkan jenis bunga</h2>
+      <p class="ket">Dengan angka bunga yang sama, jenis bunga menentukan berapa yang akhirnya kamu bayar.</p>
+      <div style="overflow:auto">
+        <table class="banding">
+          <thead><tr><th>Jenis</th><th>Cicilan per bulan</th><th>Total bunga</th><th>Total angsuran</th></tr></thead>
+          <tbody id="banding"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pelunasan dipercepat</h2>
+      <p class="ket">Kalau nanti ada rezeki lebih dan ingin melunasi lebih awal, kira-kira berapa yang perlu disiapkan?</p>
+      <div class="lunas">
+        <div>
+          <div class="f">
+            <div class="lbl"><label for="lunasKe">Lunasi setelah cicilan ke-</label><small id="lunasKet"></small></div>
+            <div class="inp"><input id="lunasKe" class="num" inputmode="numeric" style="padding-left:14px"><span>dari <b id="lunasDari"></b></span></div>
+            <input type="range" id="lunasGeser" min="1" value="12" aria-label="Geser bulan pelunasan">
+          </div>
+          <div class="f" style="margin-bottom:0">
+            <label for="denda">Denda pelunasan <small>persen dari sisa pokok</small></label>
+            <div class="inp"><input id="denda" class="num" inputmode="decimal" style="padding-left:14px" placeholder="0"><span>%</span></div>
+            <p class="hint">Banyak bank dan leasing mengenakan denda beberapa persen. Cek angkanya di perjanjian kreditmu.</p>
+          </div>
+        </div>
+        <div>
+          <ul class="rinci" id="lunasRinci"></ul>
+          <p class="hint" id="lunasCatatan"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabbar">
+        <div><h2>Tabel angsuran</h2></div>
+        <span class="sp"></span>
+        <div class="seg" role="group" aria-label="Tampilan tabel">
+          <button type="button" data-v="bulan" aria-pressed="true">Per bulan</button>
+          <button type="button" data-v="tahun" aria-pressed="false">Per tahun</button>
+        </div>
+        <button class="lbtn" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>CSV</button>
+      </div>
+      <div class="scroll">
+        <table class="jadwal">
+          <thead><tr><th id="thKe">Bulan</th><th>Angsuran</th><th>Pokok</th><th>Bunga</th><th>Sisa pinjaman</th></tr></thead>
+          <tbody id="jadwal"></tbody>
+          <tfoot id="jadwalTotal"></tfoot>
+        </table>
+      </div>
+      <button class="lagi" id="lagi" type="button" hidden>Tampilkan semua</button>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>Hasil ini simulasi. Angka resmi bisa sedikit berbeda karena pembulatan, cara hitung bunga tiap lembaga, asuransi, dan biaya lain. Selalu minta tabel angsuran resmi sebelum tanda tangan.</p>
+  <p>Semua hitungan berjalan di browsermu. Tidak ada data yang dikirim ke mana pun.</p>
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const KEY = 'hitung-cicilan-v1';
+  const fmt = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 0});
+  const rp = n => (n < 0 ? '-Rp' : 'Rp') + fmt.format(Math.round(Math.abs(n)));
+  const pct = (n, d = 1) => n.toLocaleString('id-ID', {maximumFractionDigits: d}) + '%';
+  const angka = s => { const v = parseFloat(String(s).replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : 0; };
+  const desimal = s => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) ? v : 0; };
+  const singkat = n => {
+    if (n >= 1e12) return (n / 1e12).toLocaleString('id-ID', {maximumFractionDigits: 2}) + ' triliun';
+    if (n >= 1e9) return (n / 1e9).toLocaleString('id-ID', {maximumFractionDigits: 2}) + ' miliar';
+    if (n >= 1e6) return (n / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 2}) + ' juta';
+    if (n >= 1e3) return (n / 1e3).toLocaleString('id-ID', {maximumFractionDigits: 1}) + ' ribu';
+    return '';
+  };
+  let tTimer;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('on'), 2200); };
+
+  const PRESET = {
+    motor: {harga: 28000000, dp: 20, dpMode: 'persen', tenor: 36, bunga: 11, metode: 'flat', jenis: 'barang', jenjang: false},
+    mobil: {harga: 260000000, dp: 25, dpMode: 'persen', tenor: 48, bunga: 5.5, metode: 'flat', jenis: 'barang', jenjang: false},
+    kpr: {harga: 600000000, dp: 10, dpMode: 'persen', tenor: 180, bunga: 5, metode: 'anuitas', jenis: 'rumah', jenjang: true, fixBulan: 36, bungaLanjut: 11},
+    tunai: {harga: 20000000, dp: 0, dpMode: 'rupiah', tenor: 24, bunga: 12, metode: 'flat', jenis: 'tunai', jenjang: false},
+  };
+  const KET = {
+    flat: 'Bunga dihitung dari pokok awal sepanjang tenor. Cicilan sama tiap bulan, tapi total bunganya paling besar.',
+    anuitas: 'Cicilan sama tiap bulan. Awalnya lebih banyak untuk bunga, lalu porsi pokok makin besar.',
+    efektif: 'Pokok dicicil rata, bunga dihitung dari sisa pinjaman. Cicilan awal paling besar, lalu terus turun.',
+  };
+  const NAMA = {flat: 'Flat', anuitas: 'Anuitas', efektif: 'Efektif'};
+
+  // ---------- state ----------
+  let S = Object.assign({harga: 28000000, dp: 20, dpMode: 'persen', tenor: 36, bunga: 11, metode: 'flat', jenis: 'barang', admin: 0, gaji: 0,
+    jenjang: false, fixBulan: 36, bungaLanjut: 11, lunasKe: 12, denda: 0, tampil: 'bulan', semua: false, preset: 'motor'}, muat());
+  function muat() {
+    const q = new URLSearchParams(location.search);
+    if (q.has('h')) {
+      return {harga: +q.get('h') || 0, dp: +q.get('dp') || 0, dpMode: q.get('dm') === 'rp' ? 'rupiah' : 'persen', tenor: +q.get('n') || 12,
+        bunga: +q.get('r') || 0, metode: ['flat', 'anuitas', 'efektif'].includes(q.get('m')) ? q.get('m') : 'flat',
+        admin: +q.get('a') || 0, gaji: +q.get('g') || 0, jenis: q.get('j') || 'barang', preset: null,
+        jenjang: q.has('fx'), fixBulan: +q.get('fx') || 36, bungaLanjut: +q.get('fl') || 0};
+    }
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  // ---------- hitung ----------
+  // rate: angka (bunga per tahun, %) atau fungsi k => bunga per tahun untuk bulan ke-k (bunga berjenjang)
+  function jadwal(P, rate, n, metode) {
+    const r = typeof rate === 'function' ? rate : () => rate, rows = [];
+    let sisa = P, A = 0;
+    if (n <= 0 || P <= 0) return rows;
+    for (let k = 1; k <= n; k++) {
+      const rk = r(k), i = rk / 1200;
+      let bunga, pokok;
+      if (metode === 'flat') { pokok = P / n; bunga = P * i; }
+      else if (metode === 'anuitas') {
+        if (k === 1 || rk !== r(k - 1)) { const sisaN = n - k + 1; A = i === 0 ? sisa / sisaN : sisa * i / (1 - Math.pow(1 + i, -sisaN)); }
+        bunga = sisa * i; pokok = k === n ? sisa : A - bunga;
+      } else { pokok = P / n; bunga = sisa * i; }
+      sisa -= pokok;
+      rows.push({k, angsuran: pokok + bunga, pokok, bunga, sisa: Math.max(0, sisa), rate: rk});
+    }
+    return rows;
+  }
+  // Plafon pinjaman maksimal agar cicilan pertama sebesar A
+  function plafon(A, rTahun, n, metode) {
+    const i = rTahun / 1200;
+    if (n <= 0 || A <= 0) return 0;
+    if (metode === 'flat' || metode === 'efektif') return A / (1 / n + i);
+    return i === 0 ? A * n : A * (1 - Math.pow(1 + i, -n)) / i;
+  }
+  const jumlah = (rows, f) => rows.reduce((a, r) => a + r[f], 0);
+  // Bunga efektif (anuitas) per tahun yang menghasilkan cicilan sama dengan cicilan flat
+  function setaraEfektif(P, cicilan, n) {
+    if (cicilan * n <= P) return 0;
+    let lo = 0, hi = 300;
+    for (let it = 0; it < 80; it++) {
+      const mid = (lo + hi) / 2, i = mid / 1200;
+      const A = P * i / (1 - Math.pow(1 + i, -n));
+      if (A > cicilan) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  // ---------- input rupiah dengan pemisah ribuan ----------
+  function rapikan(el) {
+    const pos = el.selectionStart, digitSebelum = el.value.slice(0, pos).replace(/\D/g, '').length;
+    const d = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    el.value = d ? fmt.format(+d) : '';
+    let p = 0, c = 0;
+    while (p < el.value.length && c < digitSebelum) { if (/\d/.test(el.value[p])) c++; p++; }
+    if (document.activeElement === el) el.setSelectionRange(p, p);
+  }
+
+  const el = {harga: $('#harga'), dp: $('#dp'), tenor: $('#tenor'), bunga: $('#bunga'), admin: $('#admin'), gaji: $('#gaji'),
+    fixBulan: $('#fixBulan'), bungaLanjut: $('#bungaLanjut')};
+  function isiForm() {
+    el.harga.value = S.harga ? fmt.format(S.harga) : '';
+    el.dp.value = S.dpMode === 'persen' ? String(S.dp).replace('.', ',') : (S.dp ? fmt.format(S.dp) : '');
+    el.tenor.value = S.tenor || '';
+    el.bunga.value = String(S.bunga).replace('.', ',');
+    el.admin.value = S.admin ? fmt.format(S.admin) : '';
+    el.gaji.value = S.gaji ? fmt.format(S.gaji) : '';
+    el.fixBulan.value = S.fixBulan || '';
+    el.bungaLanjut.value = String(S.bungaLanjut).replace('.', ',');
+    $('#jenjang').checked = !!S.jenjang; $('#jenjangBox').hidden = !S.jenjang;
+    $('#lunasKe').value = S.lunasKe || '';
+    $('#denda').value = S.denda ? String(S.denda).replace('.', ',') : '';
+    if (S.admin || S.gaji) $('#lain').open = true;
+  }
+  function bacaForm() {
+    S.harga = angka(el.harga.value);
+    S.dp = S.dpMode === 'persen' ? Math.min(100, desimal(el.dp.value)) : angka(el.dp.value);
+    S.tenor = Math.min(600, Math.max(0, Math.round(angka(el.tenor.value))));
+    S.bunga = Math.min(200, desimal(el.bunga.value));
+    S.admin = angka(el.admin.value);
+    S.gaji = angka(el.gaji.value);
+    S.fixBulan = Math.max(1, Math.round(angka(el.fixBulan.value)) || 1);
+    S.bungaLanjut = Math.min(200, desimal(el.bungaLanjut.value));
+  }
+
+  // ---------- tampilkan ----------
+  const ikon = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/></svg>',
+  };
+  const li = (cls, html) => `<li class="${cls}">${ikon[cls === 'bad' ? 'warn' : cls] || ikon.info}<span>${html}</span></li>`;
+
+  function render() {
+    const tunai = S.jenis === 'tunai';
+    $('#lblHarga').textContent = tunai ? 'Jumlah pinjaman' : S.jenis === 'rumah' ? 'Harga rumah' : 'Harga barang';
+    $('#fDp').hidden = tunai;
+    const dpRp = tunai ? 0 : (S.dpMode === 'persen' ? S.harga * S.dp / 100 : Math.min(S.dp, S.harga));
+    const P = Math.max(0, S.harga - dpRp), n = S.tenor;
+    $('#hargaKata').textContent = singkat(S.harga);
+    $('#dpPrefix').textContent = S.dpMode === 'persen' ? '' : 'Rp';
+    $('#dpPrefix').style.padding = S.dpMode === 'persen' ? '0 0 0 12px' : '';
+    $('#dpInfo').textContent = S.harga ? (S.dpMode === 'persen' ? rp(dpRp) : pct(S.harga ? dpRp / S.harga * 100 : 0)) : '';
+    $('#tenorInfo').textContent = n >= 12 ? (n % 12 === 0 ? `${n / 12} tahun` : `${Math.floor(n / 12)} tahun ${n % 12} bulan`) : '';
+    $$('#tenorCepat button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === n));
+    $$('#metode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.metode));
+    $$('[data-dp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dp === S.dpMode));
+    $$('#preset .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.preset));
+    $('#metodeKet').textContent = KET[S.metode];
+
+    const berjenjang = S.jenjang && S.fixBulan < n;
+    const rate = berjenjang ? k => (k > S.fixBulan ? S.bungaLanjut : S.bunga) : S.bunga;
+    const semua = {flat: jadwal(P, rate, n, 'flat'), anuitas: jadwal(P, rate, n, 'anuitas'), efektif: jadwal(P, rate, n, 'efektif')};
+    const rows = semua[S.metode];
+    const totBunga = jumlah(rows, 'bunga'), totAngsuran = jumlah(rows, 'angsuran');
+    const awal = dpRp + S.admin, total = awal + totAngsuran;
+    const pertama = rows[0] ? rows[0].angsuran : 0, terakhir = rows.length ? rows[rows.length - 1].angsuran : 0;
+
+    const ganti = berjenjang ? rows[S.fixBulan] : null;
+    if (berjenjang && ganti) {
+      $('#kCicilan').textContent = `Cicilan bulan 1 sampai ${S.fixBulan}` + (S.metode === 'efektif' ? ' (mulai dari)' : '');
+      $('#cicilan').innerHTML = rp(pertama);
+      $('#cicilanSub').innerHTML = `Mulai bulan ke-${S.fixBulan + 1}, bunga floating ${pct(S.bungaLanjut, 2)}: cicilan jadi <b>${rp(ganti.angsuran)}</b>` +
+        (S.metode === 'efektif' ? ' lalu terus turun' : ` sampai bulan ke-${n}`);
+    } else if (S.metode === 'efektif' && rows.length > 1) {
+      $('#kCicilan').textContent = 'Cicilan bulan pertama';
+      $('#cicilan').innerHTML = rp(pertama);
+      $('#cicilanSub').textContent = `Turun bertahap sampai ${rp(terakhir)} di bulan ke-${n}`;
+    } else {
+      $('#kCicilan').textContent = 'Cicilan per bulan';
+      $('#cicilan').innerHTML = rp(pertama) + ' <small>× ' + n + ' bulan</small>';
+      $('#cicilanSub').textContent = n ? `Selama ${$('#tenorInfo').textContent || n + ' bulan'}` : 'Isi tenor dulu';
+    }
+    $('#tagMetode').textContent = berjenjang ? `${NAMA[S.metode]} ${pct(S.bunga, 2)} lalu ${pct(S.bungaLanjut, 2)}` : `${NAMA[S.metode]} ${pct(S.bunga, 2)} per tahun`;
+    $('#ringkas').textContent = [
+      `${tunai ? 'Pinjaman' : 'Harga'} ${rp(S.harga)}`,
+      tunai ? '' : `DP ${rp(dpRp)}${S.harga ? ' (' + pct(dpRp / S.harga * 100) + ')' : ''}`,
+      `tenor ${n} bulan`,
+      berjenjang ? `bunga ${NAMA[S.metode].toLowerCase()} ${pct(S.bunga, 2)} selama ${S.fixBulan} bulan, lalu ${pct(S.bungaLanjut, 2)}` : `bunga ${NAMA[S.metode].toLowerCase()} ${pct(S.bunga, 2)} per tahun`,
+      S.admin ? `biaya awal ${rp(S.admin)}` : '',
+    ].filter(Boolean).join(' · ');
+    $('#sPokok').textContent = rp(P);
+    $('#sBunga').textContent = rp(totBunga);
+    $('#sAwal').textContent = rp(awal);
+    $('#sTotal').textContent = rp(total);
+    const basis = P + totBunga || 1;
+    $('#barPokok').style.width = (P / basis * 100) + '%';
+    $('#barBunga').style.width = (totBunga / basis * 100) + '%';
+    $('#pPokok').textContent = pct(P / basis * 100);
+    $('#pBunga').textContent = pct(totBunga / basis * 100);
+
+    // wawasan
+    const w = [];
+    if (P > 0 && n > 0) {
+      if (berjenjang && ganti && ganti.angsuran > pertama * 1.05) {
+        w.push(li('warn', `Saat bunga fix berakhir, cicilan naik <b>${rp(ganti.angsuran - pertama)}</b> per bulan (${pct((ganti.angsuran / pertama - 1) * 100)}). Pastikan anggaranmu tetap kuat di angka ${rp(ganti.angsuran)}.`));
+      }
+      if (S.metode === 'flat' && S.bunga > 0 && !berjenjang) {
+        const eff = setaraEfektif(P, pertama, n);
+        w.push(li('warn', `Bunga flat ${pct(S.bunga, 2)} per tahun setara sekitar <b>${pct(eff)} per tahun</b> kalau dihitung sebagai bunga efektif. Pakai angka ini untuk membandingkan dengan penawaran bank.`));
+      }
+      if (!tunai && S.harga) {
+        const lebih = total - S.harga;
+        w.push(li('info', `Dibanding bayar tunai, kamu membayar <b>${rp(lebih)}</b> lebih banyak (${pct(lebih / S.harga * 100)} dari harga).`));
+      } else if (tunai) {
+        w.push(li('info', `Kamu menerima ${rp(P)} dan mengembalikan <b>${rp(totAngsuran + S.admin)}</b> secara total.`));
+      }
+      if (S.gaji > 0) {
+        const r = pertama / S.gaji * 100;
+        if (r <= 30) w.push(li('ok', `Cicilan ${pct(r)} dari penghasilan. Masih di bawah batas aman yang umum dipakai bank, yaitu 30%.`));
+        else if (r <= 40) w.push(li('warn', `Cicilan ${pct(r)} dari penghasilan. Di atas 30%, pengajuan bisa ditolak dan keuangan bulanan jadi ketat.`));
+        else w.push(li('bad', `Cicilan ${pct(r)} dari penghasilan. Terlalu berat. Pertimbangkan DP lebih besar atau tenor lebih panjang.`));
+        const maks = S.gaji * .3, plaf = plafon(maks, S.bunga, n, S.metode);
+        let hargaMaks = plaf;
+        if (!tunai) hargaMaks = S.dpMode === 'persen' ? (S.dp < 100 ? plaf / (1 - S.dp / 100) : 0) : plaf + S.dp;
+        if (berjenjang && ganti && ganti.angsuran / S.gaji > .3 && pertama / S.gaji <= .3) {
+          w.push(li('warn', `Setelah masa fix, cicilan menjadi ${pct(ganti.angsuran / S.gaji * 100)} dari penghasilan.`));
+        }
+        w.push(li('info', `Dengan cicilan maksimal 30% (${rp(maks)} per bulan), tenor ${n} bulan, dan bunga ${pct(S.bunga, 2)}, plafon pinjaman sekitar <b>${rp(plaf)}</b>` +
+          (tunai ? '.' : `, setara harga ${S.jenis === 'rumah' ? 'rumah' : 'barang'} sampai sekitar <b>${rp(hargaMaks)}</b> dengan DP yang sama.`) +
+          (berjenjang ? ' Angka ini memakai bunga masa fix, belum memperhitungkan kenaikan sesudahnya.' : '')));
+      }
+    } else {
+      w.push(li('info', 'Isi harga dan tenor untuk melihat hasil.'));
+    }
+    $('#wawasan').innerHTML = w.join('');
+
+    // perbandingan
+    $('#banding').innerHTML = ['flat', 'anuitas', 'efektif'].map(m => {
+      const r = semua[m], a = r[0] ? r[0].angsuran : 0, z = r.length ? r[r.length - 1].angsuran : 0;
+      const cic = m === 'efektif' && r.length > 1 ? `${rp(a)}<small>turun sampai ${rp(z)}</small>` : rp(a);
+      return `<tr class="${m === S.metode ? 'aktif' : ''}"><td>${NAMA[m]}</td><td class="num">${cic}</td><td class="num">${rp(jumlah(r, 'bunga'))}</td><td class="num">${rp(jumlah(r, 'angsuran'))}</td></tr>`;
+    }).join('');
+
+    // tabel
+    let tampil = rows;
+    if (S.tampil === 'tahun') {
+      tampil = [];
+      for (let k = 0; k < rows.length; k += 12) {
+        const g = rows.slice(k, k + 12);
+        tampil.push({k: 'Tahun ' + (k / 12 + 1), angsuran: jumlah(g, 'angsuran'), pokok: jumlah(g, 'pokok'), bunga: jumlah(g, 'bunga'), sisa: g[g.length - 1].sisa});
+      }
+    }
+    const batas = S.semua || S.tampil === 'tahun' ? tampil.length : 36;
+    $('#thKe').textContent = S.tampil === 'tahun' ? 'Periode' : 'Bulan';
+    $('#jadwal').innerHTML = tampil.slice(0, batas).map((r, j) =>
+      (S.tampil === 'bulan' && j > 0 && r.rate !== tampil[j - 1].rate ? `<tr class="ganti"><td colspan="5">Mulai bulan ke-${r.k}, bunga ${pct(r.rate, 2)} per tahun</td></tr>` : '') +
+      `<tr><td>${r.k}</td><td class="num">${rp(r.angsuran)}</td><td class="num">${rp(r.pokok)}</td><td class="num">${rp(r.bunga)}</td><td class="num">${rp(r.sisa)}</td></tr>`).join('');
+    $('#jadwalTotal').innerHTML = rows.length ? `<tr><td>Total</td><td class="num">${rp(totAngsuran)}</td><td class="num">${rp(jumlah(rows, 'pokok'))}</td><td class="num">${rp(totBunga)}</td><td></td></tr>` : '';
+    $('#lagi').hidden = tampil.length <= batas;
+    $('#lagi').textContent = `Tampilkan semua ${tampil.length} bulan`;
+    $$('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.tampil));
+    // pelunasan dipercepat
+    $('#lunasDari').textContent = n || 0;
+    const g = $('#lunasGeser'); g.max = Math.max(1, n - 1);
+    const ke = Math.min(Math.max(1, S.lunasKe || 1), Math.max(1, n - 1));
+    if (document.activeElement !== $('#lunasKe')) $('#lunasKe').value = n > 1 ? ke : '';
+    g.value = ke;
+    $('#lunasKet').textContent = n > 1 && ke >= 12 ? `setelah ${Math.floor(ke / 12)} tahun${ke % 12 ? ' ' + (ke % 12) + ' bulan' : ''}` : '';
+    if (rows.length > 1) {
+      const sudah = rows.slice(0, ke), sisaRows = rows.slice(ke);
+      const sisaPokok = rows[ke - 1].sisa, denda = sisaPokok * (S.denda || 0) / 100;
+      const bungaHilang = jumlah(sisaRows, 'bunga'), hemat = bungaHilang - denda;
+      $('#lunasRinci').innerHTML = `
+        <li><span>Sudah dibayar (${ke} cicilan)</span><span class="num">${rp(jumlah(sudah, 'angsuran'))}</span></li>
+        <li><span>Sisa pokok</span><span class="num">${rp(sisaPokok)}</span></li>
+        <li><span>Denda ${pct(S.denda || 0, 2)}</span><span class="num">${rp(denda)}</span></li>
+        <li class="tot"><span>Dana pelunasan</span><span class="num">${rp(sisaPokok + denda)}</span></li>
+        <li><span>Sisa angsuran kalau diteruskan</span><span class="num">${rp(jumlah(sisaRows, 'angsuran'))}</span></li>
+        <li class="${hemat >= 0 ? 'hemat' : 'rugi'}"><span>${hemat >= 0 ? 'Bunga yang dihemat' : 'Malah lebih mahal'}</span><span class="num">${rp(Math.abs(hemat))}</span></li>`;
+      $('#lunasCatatan').textContent = S.metode === 'flat'
+        ? 'Untuk bunga flat, leasing sering memakai rumus sendiri dan tetap menagih sebagian bunga. Minta rincian pelunasan resmi sebelum memutuskan.'
+        : 'Perkiraan ini menganggap kamu hanya membayar sisa pokok ditambah denda. Minta rincian resmi dari bank sebelum melunasi.';
+    } else {
+      $('#lunasRinci').innerHTML = '<li><span>Isi tenor minimal 2 bulan</span><span></span></li>';
+      $('#lunasCatatan').textContent = '';
+    }
+
+    render.rows = rows; render.P = P;
+    simpan();
+  }
+
+  // ---------- event ----------
+  $$('[data-rupiah]').forEach(i => i.addEventListener('input', () => rapikan(i)));
+  el.dp.addEventListener('input', () => { if (S.dpMode === 'rupiah') rapikan(el.dp); });
+  Object.values(el).forEach(i => i.addEventListener('input', () => { S.preset = null; bacaForm(); render(); }));
+  $$('[data-dp]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.dp === S.dpMode) return;
+    const dpRp = S.dpMode === 'persen' ? S.harga * S.dp / 100 : S.dp;
+    S.dpMode = b.dataset.dp;
+    S.dp = S.dpMode === 'persen' ? (S.harga ? Math.round(dpRp / S.harga * 1000) / 10 : 0) : Math.round(dpRp);
+    isiForm(); render();
+  }));
+  $('#jenjang').addEventListener('change', e => { S.jenjang = e.target.checked; $('#jenjangBox').hidden = !S.jenjang; S.preset = null; render(); });
+  $('#lunasKe').addEventListener('input', e => { S.lunasKe = Math.round(angka(e.target.value)); render(); });
+  $('#lunasGeser').addEventListener('input', e => { S.lunasKe = +e.target.value; $('#lunasKe').value = S.lunasKe; render(); });
+  $('#denda').addEventListener('input', e => { S.denda = Math.min(100, desimal(e.target.value)); render(); });
+  $$('#tenorCepat button').forEach(b => b.addEventListener('click', () => { S.tenor = +b.dataset.t; S.preset = null; isiForm(); render(); }));
+  $$('#metode button').forEach(b => b.addEventListener('click', () => { S.metode = b.dataset.m; S.preset = null; render(); }));
+  $$('#preset .chip').forEach(b => b.addEventListener('click', () => {
+    Object.assign(S, PRESET[b.dataset.p], {preset: b.dataset.p, semua: false});
+    isiForm(); render(); toast('Angka contoh. Ganti sesuai penawaran yang kamu terima.');
+  }));
+  $$('[data-v]').forEach(b => b.addEventListener('click', () => { S.tampil = b.dataset.v; render(); }));
+  $('#lagi').addEventListener('click', () => { S.semua = true; render(); });
+  $('#cetak').addEventListener('click', () => { S.semua = true; render(); setTimeout(() => print(), 50); });
+  $('#bagikan').addEventListener('click', async () => {
+    const q = new URLSearchParams({h: S.harga, dp: S.dp, dm: S.dpMode === 'rupiah' ? 'rp' : 'pct', n: S.tenor, r: S.bunga, m: S.metode, j: S.jenis});
+    if (S.admin) q.set('a', S.admin);
+    if (S.jenjang) { q.set('fx', S.fixBulan); q.set('fl', S.bungaLanjut); }
+    const url = location.origin + location.pathname + '?' + q;
+    try { await navigator.clipboard.writeText(url); toast('Link simulasi disalin.'); }
+    catch (e) { prompt('Salin link ini:', url); }
+  });
+  $('#csv').addEventListener('click', () => {
+    const rows = render.rows || [];
+    const isi = ['Bulan;Bunga %/thn;Angsuran;Pokok;Bunga;Sisa pinjaman', ...rows.map(r =>
+      [r.k, String(r.rate).replace('.', ','), ...[r.angsuran, r.pokok, r.bunga, r.sisa].map(Math.round)].join(';'))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + isi], {type: 'text/csv'}));
+    a.download = `tabel-angsuran-${S.metode}-${S.tenor}bln.csv`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  isiForm(); render();
+  window.__cicilan = {jadwal, setaraEfektif, plafon};
+})();
+</script>
+</body>
+</html>
